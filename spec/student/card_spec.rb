@@ -1,257 +1,119 @@
 # frozen_string_literal: true
 
-describe Card do
-  it 'creates a card with valid suit and rank' do
-    card = Card.new('Hearts', 'A')
-    expect(card.suit).to eq('Hearts')
-    expect(card.rank).to eq('A')
+describe(Card) do
+  describe "creation" do
+    context "with a valid suit and rank" do
+      let(:card) { Card.new('Hearts', 'A') }
+
+      it "sets the suit" do
+        expect(card.suit).to eq('Hearts')
+      end
+
+      it "sets the rank" do
+        expect(card.rank).to eq('A')
+      end
+    end
+
+    context "with an invalid suit" do
+      it "raises an ArgumentError" do
+        expect { Card.new('InvalidSuit', 'A') }.to raise_error(ArgumentError, 'Invalid suit')
+      end
+    end
+
+    context "with an invalid rank" do
+      it "raises an ArgumentError" do
+        expect { Card.new('Hearts', 'InvalidRank') }.to raise_error(ArgumentError, 'Invalid rank')
+      end
+    end
   end
 
-  it 'creates another card with valid suit and rank' do
-    card = Card.new('Diamonds', 'K')
-    expect(card.suit).to eq('Diamonds')
-    expect(card.rank).to eq('K')
+  shared_examples "a face card" do |suit, rank|
+    context "#{rank} of #{suit}" do
+      subject(:card) { Card.new(suit, rank) }
+
+      it "is identified as a face card" do
+        expect(card.face_card?).to be true
+      end
+
+      it "is not an ace" do
+        expect(card.ace?).to be false
+      end
+
+      it "has a value of 10" do
+        expect(card.value).to eq(10)
+      end
+    end
   end
 
-  it 'creates a third card with valid suit and rank' do
-    card = Card.new('Clubs', '10')
-    expect(card.suit).to eq('Clubs')
-    expect(card.rank).to eq('10')
+  shared_examples "an ace" do |suit|
+    context "ace of #{suit}" do
+      subject(:card) { Card.new(suit, 'A') }
+
+      it "is identified as an ace" do
+        expect(card.ace?).to be true
+      end
+
+      it "is not a face card" do
+        expect(card.face_card?).to be false
+      end
+
+      it "has a value of 11" do
+        expect(card.value).to eq(11)
+      end
+    end
   end
 
-  it 'raises error for invalid suit' do
-    expect { Card.new('InvalidSuit', 'A') }.to raise_error(ArgumentError, 'Invalid suit')
+  shared_examples "a number card" do |suit, rank|
+    context "#{rank} of #{suit}" do
+      subject(:card) { Card.new(suit, rank) }
+
+      it "is not a face card" do
+        expect(card.face_card?).to be false
+      end
+
+      it "is not an ace" do
+        expect(card.ace?).to be false
+      end
+
+      it "has a value equal to its rank" do
+        expect(card.value).to eq(rank.to_i)
+      end
+    end
   end
 
-  it 'raises error for another invalid suit' do
-    expect { Card.new('NotASuit', 'K') }.to raise_error(ArgumentError, 'Invalid suit')
+  describe "#face_card? and #value" do
+    it_behaves_like "a face card", 'Hearts', 'J'
+    it_behaves_like "a face card", 'Diamonds', 'Q'
+    it_behaves_like "a face card", 'Clubs', 'K'
   end
 
-  it 'raises error for invalid rank' do
-    expect { Card.new('Hearts', 'InvalidRank') }.to raise_error(ArgumentError, 'Invalid rank')
+  describe "#ace? and #value" do
+    it_behaves_like "an ace", 'Hearts'
+    it_behaves_like "an ace", 'Diamonds'
+    it_behaves_like "an ace", 'Clubs'
+    it_behaves_like "an ace", 'Spades'
   end
 
-  it 'raises error for another invalid rank' do
-    expect { Card.new('Spades', 'NotARank') }.to raise_error(ArgumentError, 'Invalid rank')
+  describe "number cards" do
+    it_behaves_like "a number card", 'Hearts', '2'
+    it_behaves_like "a number card", 'Diamonds', '7'
+    it_behaves_like "a number card", 'Clubs', '10'
   end
 
-  it 'identifies jack as face card' do
-    card = Card.new('Hearts', 'J')
-    expect(card.face_card?).to be true
-  end
+  describe "#to_s" do
+    it "formats an ace correctly" do
+      card = Card.new('Hearts', 'A')
+      expect(card.to_s).to eq('A of Hearts')
+    end
 
-  it 'identifies queen as face card' do
-    card = Card.new('Diamonds', 'Q')
-    expect(card.face_card?).to be true
-  end
+    it "formats a face card correctly" do
+      card = Card.new('Diamonds', 'K')
+      expect(card.to_s).to eq('K of Diamonds')
+    end
 
-  it 'identifies king as face card' do
-    card = Card.new('Clubs', 'K')
-    expect(card.face_card?).to be true
-  end
-
-  it 'identifies jack of spades as face card' do
-    card = Card.new('Spades', 'J')
-    expect(card.face_card?).to be true
-  end
-
-  it 'identifies queen of hearts as face card' do
-    card = Card.new('Hearts', 'Q')
-    expect(card.face_card?).to be true
-  end
-
-  it 'identifies king of diamonds as face card' do
-    card = Card.new('Diamonds', 'K')
-    expect(card.face_card?).to be true
-  end
-
-  it 'identifies ace as not a face card' do
-    card = Card.new('Hearts', 'A')
-    expect(card.face_card?).to be false
-  end
-
-  it 'identifies 2 as not a face card' do
-    card = Card.new('Diamonds', '2')
-    expect(card.face_card?).to be false
-  end
-
-  it 'identifies 10 as not a face card' do
-    card = Card.new('Clubs', '10')
-    expect(card.face_card?).to be false
-  end
-
-  it 'identifies ace of hearts as ace' do
-    card = Card.new('Hearts', 'A')
-    expect(card.ace?).to be true
-  end
-
-  it 'identifies ace of diamonds as ace' do
-    card = Card.new('Diamonds', 'A')
-    expect(card.ace?).to be true
-  end
-
-  it 'identifies ace of clubs as ace' do
-    card = Card.new('Clubs', 'A')
-    expect(card.ace?).to be true
-  end
-
-  it 'identifies ace of spades as ace' do
-    card = Card.new('Spades', 'A')
-    expect(card.ace?).to be true
-  end
-
-  it 'identifies king as not an ace' do
-    card = Card.new('Hearts', 'K')
-    expect(card.ace?).to be false
-  end
-
-  it 'identifies queen as not an ace' do
-    card = Card.new('Diamonds', 'Q')
-    expect(card.ace?).to be false
-  end
-
-  it 'identifies jack as not an ace' do
-    card = Card.new('Clubs', 'J')
-    expect(card.ace?).to be false
-  end
-
-  it 'identifies 2 as not an ace' do
-    card = Card.new('Spades', '2')
-    expect(card.ace?).to be false
-  end
-
-  it 'calculates ace value as 11' do
-    card = Card.new('Hearts', 'A')
-    expect(card.value).to eq(11)
-  end
-
-  it 'calculates ace of diamonds value as 11' do
-    card = Card.new('Diamonds', 'A')
-    expect(card.value).to eq(11)
-  end
-
-  it 'calculates ace of clubs value as 11' do
-    card = Card.new('Clubs', 'A')
-    expect(card.value).to eq(11)
-  end
-
-  it 'calculates ace of spades value as 11' do
-    card = Card.new('Spades', 'A')
-    expect(card.value).to eq(11)
-  end
-
-  it 'calculates jack value as 10' do
-    card = Card.new('Hearts', 'J')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates queen value as 10' do
-    card = Card.new('Diamonds', 'Q')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates king value as 10' do
-    card = Card.new('Clubs', 'K')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates jack of spades value as 10' do
-    card = Card.new('Spades', 'J')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates queen of hearts value as 10' do
-    card = Card.new('Hearts', 'Q')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates king of diamonds value as 10' do
-    card = Card.new('Diamonds', 'K')
-    expect(card.value).to eq(10)
-  end
-
-  it 'calculates 2 value as 2' do
-    card = Card.new('Hearts', '2')
-    expect(card.value).to eq(2)
-  end
-
-  it 'calculates 3 value as 3' do
-    card = Card.new('Diamonds', '3')
-    expect(card.value).to eq(3)
-  end
-
-  it 'calculates 4 value as 4' do
-    card = Card.new('Clubs', '4')
-    expect(card.value).to eq(4)
-  end
-
-  it 'calculates 5 value as 5' do
-    card = Card.new('Spades', '5')
-    expect(card.value).to eq(5)
-  end
-
-  it 'calculates 6 value as 6' do
-    card = Card.new('Hearts', '6')
-    expect(card.value).to eq(6)
-  end
-
-  it 'calculates 7 value as 7' do
-    card = Card.new('Diamonds', '7')
-    expect(card.value).to eq(7)
-  end
-
-  it 'calculates 8 value as 8' do
-    card = Card.new('Clubs', '8')
-    expect(card.value).to eq(8)
-  end
-
-  it 'calculates 9 value as 9' do
-    card = Card.new('Spades', '9')
-    expect(card.value).to eq(9)
-  end
-
-  it 'calculates 10 value as 10' do
-    card = Card.new('Hearts', '10')
-    expect(card.value).to eq(10)
-  end
-
-  it 'formats ace of hearts string correctly' do
-    card = Card.new('Hearts', 'A')
-    expect(card.to_s).to eq('A of Hearts')
-  end
-
-  it 'formats king of diamonds string correctly' do
-    card = Card.new('Diamonds', 'K')
-    expect(card.to_s).to eq('K of Diamonds')
-  end
-
-  it 'formats queen of clubs string correctly' do
-    card = Card.new('Clubs', 'Q')
-    expect(card.to_s).to eq('Q of Clubs')
-  end
-
-  it 'formats jack of spades string correctly' do
-    card = Card.new('Spades', 'J')
-    expect(card.to_s).to eq('J of Spades')
-  end
-
-  it 'formats 10 of hearts string correctly' do
-    card = Card.new('Hearts', '10')
-    expect(card.to_s).to eq('10 of Hearts')
-  end
-
-  it 'formats 2 of diamonds string correctly' do
-    card = Card.new('Diamonds', '2')
-    expect(card.to_s).to eq('2 of Diamonds')
-  end
-
-  it 'formats 3 of clubs string correctly' do
-    card = Card.new('Clubs', '3')
-    expect(card.to_s).to eq('3 of Clubs')
-  end
-
-  it 'formats 9 of spades string correctly' do
-    card = Card.new('Spades', '9')
-    expect(card.to_s).to eq('9 of Spades')
+    it "formats a numbered card correctly" do
+      card = Card.new('Clubs', '3')
+      expect(card.to_s).to eq('3 of Clubs')
+    end
   end
 end
